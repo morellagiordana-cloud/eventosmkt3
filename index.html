@@ -3,367 +3,320 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eventos Evertec — Tracker 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<title>Evertec — Event Tracker 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Lato', Helvetica, Arial, sans-serif; background: #F7F9FC; color: #1a1a1a; min-height: 100vh; }
-  .top-bar { background: #1B3A6B; padding: 1rem 2rem; display: flex; align-items: center; gap: 16px; }
-  .top-bar h1 { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
-  .top-bar span { font-size: 13px; color: rgba(255,255,255,0.65); margin-left: auto; }
-  .dash { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
-  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
-  .kpi { background: #fff; border: 1px solid #e4e7ed; border-radius: 10px; padding: 0.9rem 1rem; }
-  .kpi-label { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
-  .kpi-value { font-size: 26px; font-weight: 700; line-height: 1; color: #1a1a1a; }
-  .kpi-sub { font-size: 11px; color: #6b7280; margin-top: 5px; }
-  .kpi-green { color: #0F6E56; }
-  .section-label { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-  .section-label::after { content: ''; flex: 1; height: 1px; background: #e4e7ed; }
-  .upcoming-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
-  .ev-card { background: #fff; border: 1px solid #e4e7ed; border-radius: 10px; padding: 12px 14px; border-left-width: 4px; border-left-style: solid; }
-  .ev-card.thisweek { border-left-color: #185FA5; }
-  .ev-card.nextweeks { border-left-color: #1D9E75; }
-  .ev-card.thismonth { border-left-color: #888780; }
-  .ev-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
-  .ev-label.thisweek { color: #185FA5; }
-  .ev-label.nextweeks { color: #1D9E75; }
-  .ev-label.thismonth { color: #888780; }
-  .ev-name { font-size: 13px; font-weight: 700; color: #1a1a1a; line-height: 1.3; margin-bottom: 4px; }
-  .ev-dept { font-size: 11px; color: #6b7280; margin-bottom: 6px; }
-  .ev-meta { display: flex; align-items: center; justify-content: space-between; }
-  .ev-date-badge { font-size: 11px; color: #6b7280; }
-  .ev-inv { font-size: 12px; font-weight: 700; color: #1a1a1a; }
-  .no-upcoming { background: #fff; border: 1px solid #e4e7ed; border-radius: 10px; padding: 1.5rem; text-align: center; color: #9ca3af; font-size: 13px; grid-column: 1/-1; }
-  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.25rem; }
-  .card { background: #fff; border: 1px solid #e4e7ed; border-radius: 12px; padding: 1.1rem 1.25rem; }
-  .card-title { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
-  .bar-wrap { margin-bottom: 8px; }
-  .bar-label { font-size: 12px; color: #6b7280; margin-bottom: 3px; display: flex; justify-content: space-between; }
-  .bar-label strong { color: #1a1a1a; }
-  .bar-bg { background: #f1f3f7; border-radius: 4px; height: 7px; }
-  .bar-fill { height: 7px; border-radius: 4px; }
-  .search-wrap { position: relative; margin-bottom: 1.25rem; }
-  .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
-  #searchInput { width: 100%; padding: 11px 40px 11px 40px; font-family: 'Lato', Helvetica, Arial, sans-serif; font-size: 13px; border: 1px solid #e4e7ed; border-radius: 10px; background: #fff; color: #1a1a1a; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
-  #searchInput:focus { border-color: #2D5DA1; box-shadow: 0 0 0 3px rgba(45,93,161,0.08); }
-  #searchInput::placeholder { color: #9ca3af; }
-  .search-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #9ca3af; font-size: 20px; line-height: 1; padding: 2px 4px; display: none; }
-  .search-clear:hover { color: #6b7280; }
-  .table-card { background: #fff; border: 1px solid #e4e7ed; border-radius: 12px; padding: 1.1rem 1.25rem; }
-  .table-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
-  .filters { display: flex; flex-direction: column; gap: 7px; }
-  .fg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .fl { font-size: 12px; font-weight: 700; color: #6b7280; min-width: 85px; }
-  .tab-row { display: flex; gap: 4px; flex-wrap: wrap; }
-  button.tab { font-family: 'Lato', Helvetica, Arial, sans-serif; font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid #d1d5db; background: transparent; color: #6b7280; cursor: pointer; transition: all 0.12s; }
-  button.tab:hover { background: #f3f4f6; }
-  button.tab.active { background: #f3f4f6; color: #1a1a1a; font-weight: 700; border-color: #9ca3af; }
-  button.cat-tab { font-family: 'Lato', Helvetica, Arial, sans-serif; font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid #d1d5db; background: transparent; color: #6b7280; cursor: pointer; }
-  button.cat-tab.active { font-weight: 700; }
-  button.c-corp.active { background:#E6F1FB;color:#185FA5;border-color:#85B7EB; }
-  button.c-golf.active { background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5; }
-  button.c-phil.active { background:#EEEDFE;color:#534AB7;border-color:#AFA9EC; }
-  button.c-cust.active { background:#FAEEDA;color:#854F0B;border-color:#EF9F27; }
-  button.c-int.active  { background:#f1f0e8;color:#5F5E5A;border-color:#B4B2A9; }
-  button.c-other.active{ background:#FCEBEB;color:#A32D2D;border-color:#F09595; }
-  button.dpto-tab { font-family: 'Lato', Helvetica, Arial, sans-serif; font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid #d1d5db; background: transparent; color: #6b7280; cursor: pointer; }
-  button.dpto-tab.active { font-weight: 700; }
-  button.d-bs.active   { background:#E6F1FB;color:#185FA5;border-color:#85B7EB; }
-  button.d-mab.active  { background:#EEEDFE;color:#534AB7;border-color:#AFA9EC; }
-  button.d-op.active   { background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5; }
-  button.d-fo.active   { background:#f5e6fe;color:#7c3aed;border-color:#c084fc; }
-  button.d-na.active   { background:#f1f0e8;color:#5F5E5A;border-color:#B4B2A9; }
-  button.bud-tab { font-family: 'Lato', Helvetica, Arial, sans-serif; font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid #d1d5db; background: transparent; color: #6b7280; cursor: pointer; }
-  button.bud-tab.active { font-weight: 700; }
-  button.b-bud.active  { background:#E1F5EE;color:#085041;border-color:#5DCAA5; }
-  button.b-unb.active  { background:#FAEEDA;color:#633806;border-color:#EF9F27; }
-  .rc { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
-  th { text-align: left; color: #6b7280; font-weight: 700; padding: 6px 8px; border-bottom: 1px solid #e4e7ed; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-  td { padding: 8px 8px; border-bottom: 1px solid #f1f3f7; color: #1a1a1a; word-break: break-word; vertical-align: top; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #fafbfc; }
-  mark { background: #FEF08A; border-radius: 2px; padding: 0 1px; }
-  .badge { display:inline-block;font-size:10px;padding:2px 7px;border-radius:6px;font-weight:700;white-space:nowrap; }
-  .b-comp { background:#E1F5EE;color:#0F6E56; }
-  .b-prog { background:#E6F1FB;color:#185FA5; }
-  .b-pend { background:#f1f0e8;color:#5F5E5A; }
-  .b-nopa { background:#f3f3f3;color:#888; }
-  .b-canc { background:#ffe4e4;color:#c0392b; }
-  .bud-badge { display:inline-block;font-size:10px;padding:2px 7px;border-radius:5px;font-weight:700; }
-  .bud-b { background:#E1F5EE;color:#085041; }
-  .bud-u { background:#FAEEDA;color:#633806; }
-  .bud-n { background:#f3f3f3;color:#888; }
-  .q-pill { display:inline-block;font-size:10px;padding:2px 6px;border-radius:20px;background:#EEEDFE;color:#534AB7;font-weight:700; }
-  .db-bs  { display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#E6F1FB;color:#185FA5;font-weight:700; }
-  .db-mab { display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#EEEDFE;color:#534AB7;font-weight:700; }
-  .db-op  { display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#E1F5EE;color:#0F6E56;font-weight:700; }
-  .db-fo  { display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#f5e6fe;color:#7c3aed;font-weight:700; }
-  .db-na  { display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#f1f0e8;color:#5F5E5A;font-weight:700; }
-  .cb-corp{ display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#E6F1FB;color:#185FA5;font-weight:700; }
-  .cb-golf{ display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#E1F5EE;color:#0F6E56;font-weight:700; }
-  .cb-phil{ display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#EEEDFE;color:#534AB7;font-weight:700; }
-  .cb-cust{ display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#FAEEDA;color:#854F0B;font-weight:700; }
-  .cb-int { display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#f1f0e8;color:#5F5E5A;font-weight:700; }
-  .cb-other{display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;background:#FCEBEB;color:#A32D2D;font-weight:700; }
-  .leads-zero { color: #d1d5db; font-size: 11px; }
-  .leads-pos { font-size: 11px; font-weight: 700; color: #0F6E56; }
-  .footer { text-align:center;font-size:12px;color:#9ca3af;margin-top:2rem; }
-  @media(max-width:700px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));} .charts-row{grid-template-columns:1fr;} .upcoming-grid{grid-template-columns:1fr;} }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lato',sans-serif;background:#0f1623;color:#e8eaf0;min-height:100vh}
+:root{
+  --navy:#1B3A6B;--blue:#2D5DA1;--light-blue:#378ADD;--green:#0F6E56;
+  --purple:#534AB7;--orange:#E8730A;--bg:#0f1623;--card:#1a2235;--border:#263352;
+}
+header{background:var(--navy);padding:18px 32px;display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--orange)}
+header h1{font-size:1.3rem;font-weight:900;letter-spacing:.5px;color:#fff}
+header .sub{font-size:.8rem;color:#a0b4d0;margin-top:2px}
+.badge{background:var(--orange);color:#fff;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:12px;margin-left:auto}
+.kpi-row{display:flex;gap:16px;padding:20px 32px 0;flex-wrap:wrap}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 22px;min-width:140px;flex:1}
+.kpi .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:#8899bb;margin-bottom:6px}
+.kpi .val{font-size:2rem;font-weight:900;line-height:1}
+.kpi .sub{font-size:.72rem;color:#8899bb;margin-top:4px}
+.kpi.orange .val{color:var(--orange)}
+.kpi.green .val{color:#2ecc8a}
+.kpi.blue .val{color:var(--light-blue)}
+.kpi.purple .val{color:#a09af0}
+.filters{padding:16px 32px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+select,input{background:#1a2235;border:1px solid var(--border);color:#e8eaf0;padding:7px 12px;border-radius:7px;font-size:.8rem;font-family:'Lato',sans-serif;outline:none}
+select:focus,input:focus{border-color:var(--light-blue)}
+input[type=search]{flex:1;min-width:200px}
+.filters label{font-size:.72rem;color:#8899bb;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+.btn-clear{background:transparent;border:1px solid var(--border);color:#8899bb;padding:7px 14px;border-radius:7px;cursor:pointer;font-size:.8rem}
+.btn-clear:hover{border-color:var(--orange);color:var(--orange)}
+.chart-wrap{padding:0 32px 16px;display:flex;gap:16px;flex-wrap:wrap}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;flex:1;min-width:280px}
+.chart-box h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.7px;color:#8899bb;margin-bottom:12px}
+.table-wrap{padding:0 32px 32px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead th{background:var(--navy);color:#a0b4d0;text-align:left;padding:10px 12px;font-weight:700;text-transform:uppercase;font-size:.7rem;letter-spacing:.5px;position:sticky;top:0;z-index:10}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:#1f2d47}
+td{padding:9px 12px;vertical-align:top}
+td.nombre{font-weight:700;color:#ddeeff}
+td.org{color:#8899bb;font-size:.75rem}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.68rem;font-weight:700;white-space:nowrap}
+.chip.completado{background:#0d3d2a;color:#2ecc8a}
+.chip.pendiente{background:#2a2010;color:#f0a030}
+.chip.cancelado{background:#2d1818;color:#e05050}
+.chip.nop{background:#1e1e2e;color:#7070a0}
+.chip.progreso{background:#0d2a3d;color:#50b0f0}
+.chip.cat-corp{background:#1a2d50;color:#7ab0f0}
+.chip.cat-golf{background:#1a3020;color:#60d080}
+.chip.cat-phil{background:#2d1a30;color:#c080e0}
+.chip.cat-prop{background:#2d1a0a;color:var(--orange)}
+.chip.cat-cust{background:#1a2d2a;color:#50d0b0}
+.chip.cat-int{background:#1e1e1e;color:#a0a0a0}
+.inv{color:#2ecc8a;font-weight:700}
+.inv.neg{color:#e05050}
+.leads-dot{display:inline-flex;align-items:center;gap:4px;color:#2ecc8a;font-weight:700}
+.popular-dot{display:inline-block;width:8px;height:8px;background:var(--orange);border-radius:50%;margin-right:4px;vertical-align:middle}
+mark{background:#3a2a00;color:#f0c040;border-radius:2px;padding:0 2px}
+.upcoming{padding:0 32px 24px}
+.upcoming h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.8px;color:#8899bb;margin-bottom:12px}
+.up-cards{display:flex;gap:12px;flex-wrap:wrap}
+.up-card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:8px;padding:12px 16px;min-width:220px;max-width:300px}
+.up-card .fecha{font-size:.7rem;color:#8899bb;margin-bottom:4px}
+.up-card .ev{font-weight:700;font-size:.85rem;color:#ddeeff;margin-bottom:4px}
+.up-card .dept{font-size:.72rem;color:#a0b4d0}
+.section-label{padding:12px 32px 4px;font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:#8899bb;border-top:1px solid var(--border);margin-top:8px}
+#count-badge{font-size:.75rem;color:#8899bb;padding:0 32px 8px;display:block}
 </style>
 </head>
 <body>
-<div class="top-bar">
-  <h1>Eventos Evertec — Tracker 2026</h1>
-  <span>79 eventos · actualizado Jun 2026</span>
+
+<header>
+  <div>
+    <div class="sub">Puerto Rico &amp; Caribbean · Marketing</div>
+    <h1>EVERTEC — Event Tracker 2026</h1>
+  </div>
+  <div class="badge" id="hdr-badge">106 eventos</div>
+</header>
+
+<div class="kpi-row">
+  <div class="kpi orange"><div class="label">Total activos</div><div class="val" id="k-total">—</div><div class="sub">excl. cancelados</div></div>
+  <div class="kpi green"><div class="label">Inversión total</div><div class="val" id="k-inv">—</div><div class="sub">USD comprometido</div></div>
+  <div class="kpi blue"><div class="label">Leads generados</div><div class="val" id="k-leads">—</div><div class="sub">registrados en tracker</div></div>
+  <div class="kpi purple"><div class="label">Asistentes</div><div class="val" id="k-asist">—</div><div class="sub">total registrado</div></div>
+  <div class="kpi"><div class="label">Completados</div><div class="val" id="k-comp" style="color:#2ecc8a">—</div><div class="sub">de eventos activos</div></div>
 </div>
-<div class="dash">
-  <div class="kpis">
-    <div class="kpi"><div class="kpi-label">Eventos totales</div><div class="kpi-value" id="kT">79</div><div class="kpi-sub">Q1: 20 · Q2: 31 · Q3: 15 · Q4: 13</div></div>
-    <div class="kpi"><div class="kpi-label">Completados</div><div class="kpi-value kpi-green" id="kC">38</div><div class="kpi-sub">Q1 + Q2 parcial</div></div>
-    <div class="kpi"><div class="kpi-label">En progreso</div><div class="kpi-value" id="kP" style="color:#185FA5">15</div><div class="kpi-sub">Activos ahora</div></div>
-    <div class="kpi"><div class="kpi-label">Pendientes</div><div class="kpi-value" id="kPA">20</div><div class="kpi-sub">5 no participamos · 1 cancelado</div></div>
-    <div class="kpi"><div class="kpi-label">Inversión total</div><div class="kpi-value" id="kI">$967,230</div><div class="kpi-sub" id="kIs">33 leads registrados</div></div>
-  </div>
 
-  <div class="section-label">Próximos eventos</div>
-  <div class="upcoming-grid" id="upcomingGrid"></div>
-
-  <div class="charts-row">
-    <div class="card">
-      <div class="card-title">Inversión por mes</div>
-      <div style="position:relative;height:190px;"><canvas id="chartMes"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Por categoría</div>
-      <div style="margin-top:4px;">
-        <div class="bar-wrap"><div class="bar-label"><span>Corporate / Industry Events</span><strong>42</strong></div><div class="bar-bg"><div class="bar-fill" style="width:53%;background:#378ADD"></div></div></div>
-        <div class="bar-wrap"><div class="bar-label"><span>Philanthropy / Foundations</span><strong>22</strong></div><div class="bar-bg"><div class="bar-fill" style="width:28%;background:#534AB7"></div></div></div>
-        <div class="bar-wrap"><div class="bar-label"><span>Golf Tournament</span><strong>10</strong></div><div class="bar-bg"><div class="bar-fill" style="width:13%;background:#1D9E75"></div></div></div>
-        <div class="bar-wrap"><div class="bar-label"><span>Customer Relations</span><strong>2</strong></div><div class="bar-bg"><div class="bar-fill" style="width:3%;background:#BA7517"></div></div></div>
-        <div class="bar-wrap"><div class="bar-label"><span>Internal Events</span><strong>2</strong></div><div class="bar-bg"><div class="bar-fill" style="width:3%;background:#888780"></div></div></div>
-        <div class="bar-wrap"><div class="bar-label"><span>Proprietary / Art / Other</span><strong>3</strong></div><div class="bar-bg"><div class="bar-fill" style="width:4%;background:#E24B4A"></div></div></div>
-      </div>
-    </div>
+<div class="filters">
+  <div>
+    <label>Quarter</label>
+    <select id="f-quarter"><option value="">Todos</option><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select>
   </div>
-
-  <div class="search-wrap">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <input type="text" id="searchInput" placeholder="Buscar por evento, departamento, categoría o estado…" oninput="onSearch(this.value)">
-    <button class="search-clear" id="clearBtn" onclick="clearSearch()">×</button>
+  <div>
+    <label>Estado</label>
+    <select id="f-estado">
+      <option value="">Todos</option>
+      <option>Completado</option><option>En progreso</option><option>Pendiente</option>
+      <option>Cancelado</option><option>No participamos</option>
+    </select>
   </div>
-
-  <div class="table-card">
-    <div class="table-header">
-      <div class="card-title" style="margin-bottom:0;">Listado de eventos</div>
-      <div class="filters">
-        <div class="fg"><span class="fl">Estado:</span><div class="tab-row">
-          <button class="tab active" onclick="sf('estado','todos',this)">Todos</button>
-          <button class="tab" onclick="sf('estado','Completado',this)">Completados</button>
-          <button class="tab" onclick="sf('estado','En progreso',this)">En progreso</button>
-          <button class="tab" onclick="sf('estado','Pendiente',this)">Pendientes</button>
-          <button class="tab" onclick="sf('estado','No participamos',this)">No participamos</button>
-          <button class="tab" onclick="sf('estado','Cancelado',this)">Cancelados</button>
-        </div></div>
-        <div class="fg"><span class="fl">Quarter:</span><div class="tab-row">
-          <button class="tab active" onclick="sf('q','todos',this)">Todos</button>
-          <button class="tab" onclick="sf('q','Q1',this)">Q1</button>
-          <button class="tab" onclick="sf('q','Q2',this)">Q2</button>
-          <button class="tab" onclick="sf('q','Q3',this)">Q3</button>
-          <button class="tab" onclick="sf('q','Q4',this)">Q4</button>
-        </div></div>
-        <div class="fg"><span class="fl">Dpto:</span><div class="tab-row">
-          <button class="dpto-tab d-na active" onclick="sf('dpto','todos',this)">Todos</button>
-          <button class="dpto-tab d-bs"  onclick="sf('dpto','Business Solutions',this)">Business Solutions</button>
-          <button class="dpto-tab d-mab" onclick="sf('dpto','Evertec & MAB Event Status',this)">Evertec &amp; MAB</button>
-          <button class="dpto-tab d-op"  onclick="sf('dpto','Oficina del Presidente',this)">Ofic. Presidente</button>
-          <button class="dpto-tab d-fo"  onclick="sf('dpto','Full offer',this)">Full Offer</button>
-          <button class="dpto-tab d-na"  onclick="sf('dpto','other',this)">Otros</button>
-        </div></div>
-        <div class="fg"><span class="fl">Categoría:</span><div class="tab-row">
-          <button class="cat-tab c-other active" onclick="sf('cat','todos',this)">Todas</button>
-          <button class="cat-tab c-corp" onclick="sf('cat','Corporate / Industry Events',this)">Corporate</button>
-          <button class="cat-tab c-golf" onclick="sf('cat','Golf Tournament',this)">Golf</button>
-          <button class="cat-tab c-phil" onclick="sf('cat','Philanthropy / Foundations',this)">Philanthropy</button>
-          <button class="cat-tab c-cust" onclick="sf('cat','Customer Relations',this)">Customer Relations</button>
-          <button class="cat-tab c-int"  onclick="sf('cat','internal',this)">Internal</button>
-          <button class="cat-tab c-other" onclick="sf('cat','other',this)">Otros</button>
-        </div></div>
-        <div class="fg"><span class="fl">Budget:</span><div class="tab-row">
-          <button class="bud-tab d-na active" onclick="sf('bud','todos',this)">Todos</button>
-          <button class="bud-tab b-bud" onclick="sf('bud','Budget',this)">Budget</button>
-          <button class="bud-tab b-unb" onclick="sf('bud','Unbudgeted',this)">Unbudgeted</button>
-        </div></div>
-      </div>
-    </div>
-    <div class="rc" id="rc">Mostrando 79 eventos</div>
-    <table>
-      <thead><tr>
-        <th style="width:4%">Q</th>
-        <th style="width:9%">Fecha</th>
-        <th style="width:26%">Evento</th>
-        <th style="width:13%">Departamento</th>
-        <th style="width:12%">Categoría</th>
-        <th style="width:10%">Estado</th>
-        <th style="width:8%">Budget</th>
-        <th style="width:10%">Inversión</th>
-        <th style="width:8%">Leads</th>
-      </tr></thead>
-      <tbody id="tbl"></tbody>
-    </table>
+  <div>
+    <label>Departamento</label>
+    <select id="f-dept">
+      <option value="">Todos</option>
+      <option>Business Solutions</option>
+      <option>Evertec &amp; MAB Event Status</option>
+      <option>Full offer Puerto Rico</option>
+      <option>Oficina del Presidente</option>
+      <option>Gente y Cultura</option>
+    </select>
   </div>
-  <div class="footer">Evertec Marketing &amp; Communications · FY 2026</div>
+  <div>
+    <label>Categoría</label>
+    <select id="f-cat">
+      <option value="">Todas</option>
+      <option>Corporate / Industry Events</option>
+      <option>Philanthropy / Foundations</option>
+      <option>Golf Tournament</option>
+      <option>Proprietary Event</option>
+      <option>Customer Relations</option>
+      <option>Internal Events / Initiatives</option>
+    </select>
+  </div>
+  <div>
+    <label>Solo con leads</label>
+    <select id="f-leads"><option value="">Todos</option><option value="1">Con leads</option></select>
+  </div>
+  <div style="flex:1">
+    <label>Buscar</label>
+    <input type="search" id="f-search" placeholder="Nombre, organización…">
+  </div>
+  <button class="btn-clear" onclick="clearFilters()">✕ Limpiar</button>
+</div>
+
+<span id="count-badge"></span>
+
+<div class="upcoming" id="upcoming-section">
+  <h2>📅 Próximos eventos</h2>
+  <div class="up-cards" id="upcoming-cards"></div>
+</div>
+
+<div class="chart-wrap">
+  <div class="chart-box" style="max-width:520px">
+    <h3>Eventos por mes</h3>
+    <canvas id="chart-mes" height="140"></canvas>
+  </div>
+  <div class="chart-box" style="max-width:340px">
+    <h3>Por categoría</h3>
+    <canvas id="chart-cat" height="140"></canvas>
+  </div>
+  <div class="chart-box" style="max-width:320px">
+    <h3>Por departamento</h3>
+    <canvas id="chart-dept" height="140"></canvas>
+  </div>
+</div>
+
+<div class="section-label">Listado de eventos</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:34px"></th>
+        <th>Fecha</th>
+        <th>Evento / Organización</th>
+        <th>Dept.</th>
+        <th>Categoría</th>
+        <th>Estado</th>
+        <th>Inversión</th>
+        <th>Leads</th>
+        <th>Notas</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
 </div>
 
 <script>
-const TODAY = new Date('2026-06-10');
-const EV = [
-  {q:"Q1",date:"2026-01-01",dateD:"Ene 01",event:"Jewish Community Center of Puerto Rico",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:1500,leads:0},
-  {q:"Q1",date:"2026-01-01",dateD:"Ene 01",event:"Fundacion Casa Kai",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Cancelado",bud:"Budget",inv:2500,leads:0},
-  {q:"Q1",date:"2026-01-18",dateD:"Ene 18",event:"Culturarte de Puerto Rico - Nadine Sierra",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Unbudgeted",inv:6000,leads:0},
-  {q:"Q1",date:"2026-02-01",dateD:"Feb 01",event:"Superchef Econo 2026",dept:"ATH Brand Fund",cat:"Corporate / Industry Events",status:"No participamos",bud:"Budget",inv:36000,leads:0},
-  {q:"Q1",date:"2026-02-01",dateD:"Feb 01",event:"Saint John's School",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Completado",bud:"Budget",inv:10000,leads:0},
-  {q:"Q1",date:"2026-02-07",dateD:"Feb 07",event:"Gala Fundación MMM",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Budget",inv:10000,leads:0},
-  {q:"Q1",date:"2026-02-18",dateD:"Feb 18",event:"22nd Trade & Learn Mech Show",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Unbudgeted",inv:1000,leads:12},
-  {q:"Q1",date:"2026-02-26",dateD:"Feb 26",event:"3er Torneo Invitacional de Claro | Fund. Carlos Beltrán",dept:"Evertec & MAB Event Status",cat:"Golf Tournament",status:"Completado",bud:"Unbudgeted",inv:15000,leads:0},
-  {q:"Q1",date:"2026-02-26",dateD:"Feb 26",event:"Actividad Popular Insurance @ Humacao Palma Real",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"-",inv:0,leads:0},
-  {q:"Q1",date:"2026-02-26",dateD:"Feb 26",event:"Anti-Money Laundering Symposium",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Budget",inv:6000,leads:3},
-  {q:"Q1",date:"2026-03-01",dateD:"Mar 01",event:"Hispanic Federation (Gala Benéfica)",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"No participamos",bud:"Budget",inv:35000,leads:0},
-  {q:"Q1",date:"2026-03-12",dateD:"Mar 12",event:"Banking Tech Summit República Dominicana | Connecta B2B",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Unbudgeted",inv:2400,leads:0},
-  {q:"Q1",date:"2026-03-13",dateD:"Mar 13",event:"Make a Wish Golf Tournament",dept:"Business Solutions",cat:"Golf Tournament",status:"Completado",bud:"Unbudgeted",inv:3000,leads:0},
-  {q:"Q1",date:"2026-03-14",dateD:"Mar 14",event:"2026 Fiesta Gala: Celebrating Puerto Rico",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Budget",inv:15000,leads:0},
-  {q:"Q1",date:"2026-03-19",dateD:"Mar 19",event:"Fortinet & Evertec Collab Event",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"-",inv:0,leads:2},
-  {q:"Q1",date:"2026-03-25",dateD:"Mar 25",event:"Gala Benéfica Hogar Niñas Cupey",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Budget",inv:6000,leads:0},
-  {q:"Q1",date:"2026-03-25",dateD:"Mar 25",event:"Actividad Popular Insurance @ Isabella",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"-",inv:0,leads:0},
-  {q:"Q1",date:"2026-03-27",dateD:"Mar 27",event:"Convención Nacional Ejecutivos de Cooperativas @ Ponce",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Budget",inv:1600,leads:2},
-  {q:"Q1",date:"2026-03-28",dateD:"Mar 28",event:"Pink Gala @Fairmont El San Juan Hotel",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Budget",inv:4000,leads:0},
-  {q:"Q1",date:"2026-03-29",dateD:"Mar 29",event:"5K en Familia - Hospital del Niño",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Unbudgeted",inv:750,leads:0},
-  {q:"Q2",date:"2026-04-11",dateD:"Abr 11",event:"Gala 2026 Blank Canvas - MAPR",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Unbudgeted",inv:7500,leads:0},
-  {q:"Q2",date:"2026-04-18",dateD:"Abr 18",event:"Coffe & Chocolate Expo",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"-",inv:0,leads:0},
-  {q:"Q2",date:"2026-04-18",dateD:"Abr 18",event:"Culturarte de PR - Romeo & Juliet Benjamin Bernheim",dept:"Business Solutions",cat:"Philanthropy / Foundations",status:"Completado",bud:"Unbudgeted",inv:6000,leads:0},
-  {q:"Q2",date:"2026-04-22",dateD:"Abr 22",event:"Endeavor Miami Summit",dept:"Oficina del Presidente",cat:"Corporate / Industry Events",status:"Completado",bud:"Budget",inv:25000,leads:0},
-  {q:"Q2",date:"2026-04-23",dateD:"Abr 23",event:"Actividad Popular Insurance @ San Juan",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"-",inv:0,leads:0},
-  {q:"Q2",date:"2026-04-29",dateD:"Abr 29",event:"Mays Ochoa Golf Tournament",dept:"Business Solutions",cat:"Golf Tournament",status:"Completado",bud:"Budget",inv:1000,leads:0},
-  {q:"Q2",date:"2026-04-30",dateD:"Abr 30",event:"CIO & IT Leadership Conference",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Budget",inv:5000,leads:2},
-  {q:"Q2",date:"2026-05-01",dateD:"May 01",event:"Gran Copa Gobernadora 2026",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"Unbudgeted",inv:500,leads:0},
-  {q:"Q2",date:"2026-05-01",dateD:"May 01",event:"F1 Miami",dept:"Oficina del Presidente",cat:"Customer Relations",status:"Completado",bud:"Budget",inv:354000,leads:0},
-  {q:"Q2",date:"2026-05-01",dateD:"May 01",event:"Innov8 Dominican Republic",dept:"Business Solutions",cat:"Proprietary Event",status:"Pendiente",bud:"Budget",inv:30000,leads:0},
-  {q:"Q2",date:"2026-05-06",dateD:"May 06",event:"Lunch and Learn (Acumatica)",dept:"Business Solutions",cat:"Internal Events",status:"Completado",bud:"Unbudgeted",inv:2500,leads:1},
-  {q:"Q2",date:"2026-05-13",dateD:"May 13",event:"Coliseo de Puerto Rico - Concierto Ed Sheeran",dept:"Business Solutions",cat:"Customer Relations",status:"Completado",bud:"-",inv:0,leads:0},
-  {q:"Q2",date:"2026-05-14",dateD:"May 14",event:"SME @ Centro de Convenciones",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Unbudgeted",inv:3000,leads:0},
-  {q:"Q2",date:"2026-05-15",dateD:"May 15",event:"33rd FIRM Golf Classic",dept:"Business Solutions",cat:"Golf Tournament",status:"Completado",bud:"Budget",inv:3000,leads:0},
-  {q:"Q2",date:"2026-05-16",dateD:"May 16",event:"Agrohack Conference & Expo 2026",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"-",inv:0,leads:3},
-  {q:"Q2",date:"2026-05-16",dateD:"May 16",event:"Golf Empleados Popular",dept:"Business Solutions",cat:"Golf Tournament",status:"Completado",bud:"Unbudgeted",inv:10000,leads:0},
-  {q:"Q2",date:"2026-05-21",dateD:"May 21",event:"Foro Anual Industria de Seguros",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Unbudgeted",inv:1500,leads:0},
-  {q:"Q2",date:"2026-05-28",dateD:"May 28",event:"Actividad Popular Insurance @ Plaza Dorada",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"Budget",inv:0,leads:2},
-  {q:"Q2",date:"2026-05-28",dateD:"May 28",event:"El Museo del Barrio Gala",dept:"Oficina del Presidente",cat:"Philanthropy / Foundations",status:"Completado",bud:"Budget",inv:25000,leads:0},
-  {q:"Q2",date:"2026-05-28",dateD:"May 28",event:"PR COMPRA - Expo Suplidores de Gobierno",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Completado",bud:"Unbudgeted",inv:3980,leads:3},
-  {q:"Q2",date:"2026-06-04",dateD:"Jun 04",event:"Subway & Wing Stop Golf Classic 2026",dept:"Evertec & MAB Event Status",cat:"Golf Tournament",status:"Completado",bud:"Unbudgeted",inv:2500,leads:0},
-  {q:"Q2",date:"2026-06-05",dateD:"Jun 05",event:"St. Jude Golf Tournament",dept:"Business Solutions",cat:"Golf Tournament",status:"No participamos",bud:"Budget",inv:0,leads:0},
-  {q:"Q2",date:"2026-06-08",dateD:"Jun 08",event:"Asore Eat Regional @Holiday Inn Mayaguez",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"Budget",inv:8500,leads:3},
-  {q:"Q2",date:"2026-06-10",dateD:"Jun 10",event:"Foro Cámara de Comercio by Bpop",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Completado",bud:"-",inv:0,leads:0},
-  {q:"Q2",date:"2026-06-01",dateD:"Jun 01",event:"Cooperativas de PR Torneo de Golf",dept:"Full offer Puerto Rico",cat:"Golf Tournament",status:"No participamos",bud:"Budget",inv:15000,leads:0},
-  {q:"Q2",date:"2026-06-23",dateD:"Jun 23",event:"MCS - Te paga 2027",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"En progreso",bud:"Budget",inv:0,leads:0},
-  {q:"Q2",date:"2026-06-25",dateD:"Jun 25",event:"Actividad Popular Insurance @ Señorial Center",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"En progreso",bud:"-",inv:0,leads:0},
-  {q:"Q2",date:"2026-06-25",dateD:"Jun 25",event:"MIDA Conference & Food Show 2026",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"En progreso",bud:"Budget",inv:4500,leads:0},
-  {q:"Q2",date:"TBD",dateD:"TBD",event:"Innov8 RD",dept:"Business Solutions",cat:"Proprietary Event",status:"Pendiente",bud:"Budget",inv:0,leads:0},
-  {q:"Q2",date:"TBD",dateD:"TBD",event:"Para La Naturaleza - Evento Filantrópico",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"Pendiente",bud:"Budget",inv:5000,leads:0},
-  {q:"Q3",date:"2026-07-01",dateD:"Jul 01",event:"Encuentro Econo @ Hyatt Grand Reserve",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"En progreso",bud:"Budget",inv:6500,leads:0},
-  {q:"Q3",date:"2026-07-01",dateD:"Jul 01",event:"Charla Cyber Seguridad - Encuentro Econo",dept:"Business Solutions",cat:"Corporate / Industry Events",status:"En progreso",bud:"Budget",inv:0,leads:0},
-  {q:"Q3",date:"TBD",dateD:"TBD",event:"Asociación de Bancos de PR",dept:"Oficina del Presidente",cat:"Corporate / Industry Events",status:"Pendiente",bud:"Budget",inv:5000,leads:0},
-  {q:"Q3",date:"TBD",dateD:"TBD",event:"Boys and Girls Club (Legacy Council Pledge)",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:10000,leads:0},
-  {q:"Q3",date:"TBD",dateD:"TBD",event:"CUD - Gran Feria Agrícola",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"En progreso",bud:"Budget",inv:2500,leads:0},
-  {q:"Q3",date:"2026-08-01",dateD:"Ago 01",event:"PR Pizza and Beer Fest",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Pendiente",bud:"Budget",inv:3500,leads:0},
-  {q:"Q3",date:"2026-08-26",dateD:"Ago 26",event:"Retail Out of the Box",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"En progreso",bud:"Budget",inv:10000,leads:0},
-  {q:"Q3",date:"2026-08-01",dateD:"Ago 01",event:"SER de PR",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:2500,leads:0},
-  {q:"Q3",date:"2026-08-07",dateD:"Ago 07",event:"Torneo de Golf - MMM",dept:"Business Solutions",cat:"Golf Tournament",status:"En progreso",bud:"Budget",inv:10000,leads:0},
-  {q:"Q3",date:"2026-08-08",dateD:"Ago 08",event:"Culturarte de PR - Freddie de Tommaso & Emily D'Angelo",dept:"Oficina del Presidente",cat:"Philanthropy / Foundations",status:"En progreso",bud:"Budget",inv:10000,leads:0},
-  {q:"Q3",date:"2026-08-12",dateD:"Ago 12",event:"22do Torneo de Golf P.E.C.E.S. Inc. 2026",dept:"Business Solutions",cat:"Golf Tournament",status:"En progreso",bud:"Unbudgeted",inv:1500,leads:0},
-  {q:"Q3",date:"2026-09-11",dateD:"Sep 11",event:"Convención Anual y Asamblea de Socios 2026",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Pendiente",bud:"-",inv:2500,leads:0},
-  {q:"Q3",date:"2026-09-10",dateD:"Sep 10",event:"CUD - Convención Anual",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Pendiente",bud:"-",inv:2500,leads:0},
-  {q:"Q3",date:"2026-10-30",dateD:"Oct 30",event:"Asore Food Show",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"En progreso",bud:"Budget",inv:10000,leads:0},
-  {q:"Q1",date:"TBD",dateD:"TBD",event:"Torneo de Golf - Cooperativas de PR",dept:"Business Solutions",cat:"Golf Tournament",status:"No participamos",bud:"-",inv:0,leads:0},
-  {q:"Q4",date:"2026-09-04",dateD:"Sep 04",event:"B-Fest by Popular",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"En progreso",bud:"-",inv:0,leads:0},
-  {q:"Q4",date:"2026-10-01",dateD:"Oct 01",event:"Bakery & Restaurant Show 2026",dept:"Evertec & MAB Event Status",cat:"Corporate / Industry Events",status:"Pendiente",bud:"Budget",inv:6500,leads:0},
-  {q:"Q4",date:"2026-10-01",dateD:"Oct 01",event:"Endeavor NYC Event",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:25000,leads:0},
-  {q:"Q4",date:"2026-10-01",dateD:"Oct 01",event:"Noche Musical Fundación Banco Popular",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:50000,leads:0},
-  {q:"Q4",date:"2026-10-04",dateD:"Oct 04",event:"Buena Vista Social Club",dept:"Business Solutions",cat:"Art and Musics Events",status:"En progreso",bud:"Budget",inv:35000,leads:0},
-  {q:"Q4",date:"2026-10-16",dateD:"Oct 16",event:"Torneo Golf Triple SSS",dept:"Business Solutions",cat:"Golf Tournament",status:"En progreso",bud:"Budget",inv:5000,leads:0},
-  {q:"Q4",date:"2026-11-01",dateD:"Nov 01",event:"Liberty Foundation Golf Invitational 2026",dept:"Business Solutions",cat:"Golf Tournament",status:"Pendiente",bud:"Budget",inv:15000,leads:0},
-  {q:"Q4",date:"2026-11-01",dateD:"Nov 01",event:"Iniciativa Comunitaria",dept:"Full offer Puerto Rico",cat:"Internal Events / Initiatives",status:"Pendiente",bud:"Budget",inv:1000,leads:0},
-  {q:"Q4",date:"2026-11-01",dateD:"Nov 01",event:"2026 Donation Centro Crece",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:5000,leads:0},
-  {q:"Q4",date:"2026-11-01",dateD:"Nov 01",event:"Campaña Multiplica Tu Cariño 2026",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:10000,leads:0},
-  {q:"Q4",date:"2026-11-01",dateD:"Nov 01",event:"Museo de Arte de Ponce Gala Annual",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"En progreso",bud:"Unbudgeted",inv:15000,leads:0},
-  {q:"Q4",date:"2026-11-01",dateD:"Nov 01",event:"2026 JBK Golf Tournament - Eagle Sponsor",dept:"Full offer Puerto Rico",cat:"Golf Tournament",status:"Pendiente",bud:"Budget",inv:3000,leads:0},
-  {q:"Q4",date:"2026-12-01",dateD:"Dic 01",event:"Police Officer Week & Xmas",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:1000,leads:0},
-  {q:"Q4",date:"TBD",dateD:"TBD",event:"Hispanic Federation",dept:"Full offer Puerto Rico",cat:"Philanthropy / Foundations",status:"Pendiente",bud:"Budget",inv:50000,leads:0},
-];
+const TODAY = new Date('2026-12-07');
 
-const FULL_OFFER_DEPTS = ["Full offer Puerto Rico","Full offer Evertec","ATH Brand Fund"];
-const OTHER_CATS = ["Art and Musics Events","Proprietary Event","Internal Events / Initiatives"];
-const INTERNAL_CATS = ["Internal Events","Internal Events / Initiatives"];
-const MAIN_DEPTS = ["Business Solutions","Evertec & MAB Event Status","Oficina del Presidente","Full offer Puerto Rico","Full offer Evertec","ATH Brand Fund","Sin departamento"];
+const EV = [{"q":"Q1","fecha":"2026-01-01","month":1,"nombre":"JEWISH COMMUNITY CENTER OF PUERTO RICO","org":"JEWISH COMMUNITY CENTER OF PUERTO RICO","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Pendiente","inv":1500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q1","fecha":"2026-01-01","month":1,"nombre":"FUNDACION CASA KAI","org":"FUNDACION CASA KAI","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Cancelado","inv":2500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q1","fecha":"2026-01-18","month":1,"nombre":"Culturarte de Puerto Rico - Nadine Sierra","org":"PUERTO RICO CENTRO DE ARTES","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":6000,"leads":0,"asistentes":0,"popular":0,"notas":"6 boletos premium con cena después del concierto"},{"q":"Q1","fecha":"2026-02-01","month":2,"nombre":"SUPERCHEF ECONO 2026","org":"SUPERMERCADOS ECONO INC","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"No participamos","inv":36000,"leads":0,"asistentes":0,"popular":0,"notas":"WILL NOT PARTICIPATE"},{"q":"Q1","fecha":"2026-02-01","month":2,"nombre":"SAINT JOHN'S SCHOOL","org":"SAINT JOHN'S SCHOOL","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Completado","inv":10000,"leads":0,"asistentes":0,"popular":0,"notas":"Coordinado"},{"q":"Q1","fecha":"2026-02-07","month":2,"nombre":"Gala Fundación MMM","org":"MMM","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":10000,"leads":0,"asistentes":0,"popular":0,"notas":"8 tickets · Fairmont El Hotel San Juan, Isla Verde"},{"q":"Q1","fecha":"2026-02-18","month":2,"nombre":"22nd Trade & Learn Mech Show","org":"Mechanical Contractors of Puerto Rico (MCA)","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":1000,"leads":12,"asistentes":0,"popular":0,"notas":"Booth 10x20"},{"q":"Q1","fecha":"2026-02-26","month":2,"nombre":"3er Torneo Invitacional de Claro | Fundación Carlos Beltrán","org":"Claro / Fundación Carlos Beltrán","dept":"Evertec & MAB Event Status","cat":"Golf Tournament","estado":"Completado","inv":15000,"leads":0,"asistentes":0,"popular":0,"notas":"10 jugadores"},{"q":"Q1","fecha":"2026-02-26","month":2,"nombre":"Actividad Popular Insurance @ Humacao Palma Real","org":"Popular Insurance","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":"No cost - relationship with Popular"},{"q":"Q1","fecha":"2026-02-26","month":2,"nombre":"Anti-Money Laundering Symposium","org":"Asociación de Bancos de Puerto Rico","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":6000,"leads":3,"asistentes":0,"popular":0,"notas":"Silver Sponsorship - Booth Space"},{"q":"Q1","fecha":"2026-03-01","month":3,"nombre":"HISPANIC FEDERATION (GALA BENÉFICA)","org":"HISPANIC FEDERATION INC","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"No participamos","inv":-35000,"leads":0,"asistentes":0,"popular":0,"notas":"PAOLA TO DISCUSS WITH MAC"},{"q":"Q1","fecha":"2026-03-12","month":3,"nombre":"Banking Tech Summit República Dominicana","org":"Connecta B2B","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":2400,"leads":0,"asistentes":0,"popular":0,"notas":"Speaking Opportunity 20 mins"},{"q":"Q1","fecha":"2026-03-13","month":3,"nombre":"Make a Wish Golf Tournament","org":"Make a Wish","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":3000,"leads":0,"asistentes":0,"popular":0,"notas":"Joy Sponsor ($3,000 · 2 jugadores)"},{"q":"Q1","fecha":"2026-03-14","month":3,"nombre":"2026 Fiesta Gala: Celebrating Puerto Rico","org":"Banco Popular / Jane Stern Dorado Community Library","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":15000,"leads":0,"asistentes":0,"popular":1,"notas":"Watermill at Dorado Beach"},{"q":"Q1","fecha":"2026-03-19","month":3,"nombre":"Fortinet & Evertec collab event","org":"Fortinet","dept":"Business Solutions","cat":"Proprietary Event","estado":"Completado","inv":0,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q1","fecha":"2026-03-25","month":3,"nombre":"GALA BENÉFICA HOGAR NIÑAS CUPEY","org":"HOGAR DE NIÑAS DE CUPEY","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":6000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q1","fecha":"2026-03-25","month":3,"nombre":"Actividad Popular Insurance @ Isabella","org":"Popular Insurance","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q1","fecha":"2026-03-27","month":3,"nombre":"CONVENCION NACIONAL DE EJECUTIVOS DE COOPERATIVAS DE PR","org":"CUD","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":1600,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q1","fecha":"2026-03-28","month":3,"nombre":"Pink Gala @Fairmont El San Juan Hotel","org":"Susan G. Komen","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":4000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q1","fecha":"2026-03-29","month":3,"nombre":"5K en Familia - Hospital del Niño","org":"Hospital del Niño","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":750,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-04-11","month":4,"nombre":"Gala 2026 BLANK CANVAS","org":"BLANK CANVAS","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":7500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-04-18","month":4,"nombre":"Coffee & Chocolate Expo","org":"","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-04-18","month":4,"nombre":"Culturarte de Puerto Rico - Romeo & Juliet","org":"PUERTO RICO CENTRO DE ARTES","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":6000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-04-22","month":4,"nombre":"Endeavor Miami Summit","org":"Endeavor","dept":"Oficina del Presidente","cat":"Corporate / Industry Events","estado":"Completado","inv":25000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-04-23","month":4,"nombre":"Actividad Popular Insurance @ San Juan","org":"Popular Insurance","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q2","fecha":"2026-04-29","month":4,"nombre":"Mays Ochoa Golf","org":"Mays Ochoa","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":1000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-04-30","month":4,"nombre":"CIO & IT Leadership Conference","org":"","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":5000,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-01","month":5,"nombre":"Gran Copa Gobernadora 2026","org":"","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-01","month":5,"nombre":"F1 Miami","org":"Formula 1","dept":"Oficina del Presidente","cat":"Customer Relations","estado":"Completado","inv":354000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-01","month":5,"nombre":"INNOV8 DOMINICAN REPUBLIC","org":"","dept":"Business Solutions","cat":"Proprietary Event","estado":"Cancelado","inv":-30000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-06","month":5,"nombre":"LUNCH AND LEARN - Acumatica","org":"Acumatica","dept":"Business Solutions","cat":"Proprietary Event","estado":"Completado","inv":2500,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-13","month":5,"nombre":"Concierto Ed Sheeran - Coliseo de Puerto Rico","org":"Banco Popular","dept":"Business Solutions","cat":"Customer Relations","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q2","fecha":"2026-05-14","month":5,"nombre":"SME @ Centro de Convenciones","org":"SME","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":3000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-15","month":5,"nombre":"33rd FIRM Golf Classic","org":"FIRM","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":3000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-16","month":5,"nombre":"Agrohack Conference & Expo 2026","org":"","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":3,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-16","month":5,"nombre":"Golf Empleados Popular","org":"Banco Popular","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":10000,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q2","fecha":"2026-05-21","month":5,"nombre":"Foro Anual Industria de Seguros","org":"","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":1500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-28","month":5,"nombre":"Actividad Popular Insurance @ Plaza Dorada","org":"Popular Insurance","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":2,"asistentes":0,"popular":1,"notas":""},{"q":"Q2","fecha":"2026-05-28","month":5,"nombre":"El Museo del Barrio Gala","org":"Museo del Barrio","dept":"Oficina del Presidente","cat":"Philanthropy / Foundations","estado":"Completado","inv":25000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-05-28","month":5,"nombre":"PR COMPRA EXPO SUPLIDORES DE GOBIERNO","org":"","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":3980,"leads":4,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-06-01","month":6,"nombre":"COOPERATIVAS DE PR TORNEO DE GOLF","org":"Cooperativas de PR","dept":"Full offer Puerto Rico","cat":"Golf Tournament","estado":"No participamos","inv":15000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-06-04","month":6,"nombre":"Subway & Wing Stop Golf Classic 2026","org":"Subway / Wing Stop","dept":"Evertec & MAB Event Status","cat":"Golf Tournament","estado":"Completado","inv":2500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-06-05","month":6,"nombre":"St. Jude Golf Tournament","org":"St. Jude","dept":"Business Solutions","cat":"Golf Tournament","estado":"No participamos","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-06-08","month":6,"nombre":"Asore Eat Regional @Holiday Inn Mayaguez","org":"ASORE","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":8500,"leads":3,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-06-10","month":6,"nombre":"Foro Cámara de Comercio by Bpop","org":"Cámara de Comercio / Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q2","fecha":"2026-06-23","month":6,"nombre":"MCS - Te paga 2027","org":"MCS","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Pendiente","inv":-10000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"2026-06-25","month":6,"nombre":"Actividad Popular Insurance @ Señorial Center","org":"Popular Insurance","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":2,"asistentes":0,"popular":1,"notas":""},{"q":"Q2","fecha":"2026-06-25","month":6,"nombre":"MIDA Conference & Food Show 2026","org":"MIDA","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":4500,"leads":22,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-07-01","month":7,"nombre":"Encuentro Econo @ Hyatt Grand Reserve","org":"Supermercados Econo","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":6500,"leads":6,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-07-01","month":7,"nombre":"Charla Cyber Seguridad Encuentro Econo","org":"Supermercados Econo","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-08-07","month":8,"nombre":"Torneo de Golf - MMM","org":"MMM","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":10000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-08-14","month":8,"nombre":"22do Torneo de Golf | P.E.C.E.S. Inc. 2026","org":"P.E.C.E.S. Inc.","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":1500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-08-26","month":8,"nombre":"RD - ADOFINTECH @Marriot Piantini","org":"ADOFINTECH","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":1500,"leads":5,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-08-26","month":8,"nombre":"RETAIL OUT OF THE BOX","org":"Retail Out of The Box","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":10000,"leads":4,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-09-04","month":9,"nombre":"B-Fest by Popular","org":"Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q3","fecha":"2026-09-09","month":9,"nombre":"Emprende en sucursales @ Mayaguez Suau","org":"Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q3","fecha":"2026-09-11","month":9,"nombre":"Convención anual del CUD","org":"CUD","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":2500,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-09-19","month":9,"nombre":"Adam J. Lewis Academy Fall Gala","org":"Adam J. Lewis Academy","dept":"Oficina del Presidente","cat":"Philanthropy / Foundations","estado":"Completado","inv":5000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-09-23","month":9,"nombre":"Emprende en sucursales @ Plaza Centro Sur","org":"Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q3","fecha":"2026-09-23","month":9,"nombre":"Bienvenida de socios CUD","org":"CUD","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Pendiente","inv":1000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-09-24","month":9,"nombre":"X CONGRESO DE INFORMÁTICA FORENSE & CIBERSEGURIDAD","org":"","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":5200,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-09-27","month":9,"nombre":"The Nail Expo","org":"","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-03","month":10,"nombre":"FERIA DE EMPLEO MAYAGUEZ","org":"","dept":"Gente y Cultura","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-07","month":10,"nombre":"USIV Governor's Digital Conference 2026","org":"","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":1500,"leads":7,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-08","month":10,"nombre":"Emprende en sucursales @ Condado Gallery","org":"Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-10-14","month":10,"nombre":"CIBERSECURITY SUMMIT 2026 RD","org":"","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":5000,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-14","month":10,"nombre":"Almuerzo Tech Day 2026 RD","org":"","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":2500,"leads":1,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-15","month":10,"nombre":"CYBER FORUM AIG (Panel)","org":"AIG","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-16","month":10,"nombre":"TORNEO GOLF TRIPLE SSS","org":"Triple-S","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":5000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-17","month":10,"nombre":"NOCHE MUSICAL FUNDACIÓN BANCO POPULAR","org":"Fundación Banco Popular","dept":"Oficina del Presidente","cat":"Philanthropy / Foundations","estado":"Completado","inv":50000,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q3","fecha":"2026-10-22","month":10,"nombre":"Emprende en sucursales @ Arecibo Highway","org":"Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-10-22","month":10,"nombre":"Ensayo General Buena Vista Social Club","org":"Banco Popular","dept":"Business Solutions","cat":"Customer Relations","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-10-22","month":10,"nombre":"Evento Bpop-RiskCenter","org":"Banco Popular","dept":"Business Solutions","cat":"Customer Relations","estado":"Completado","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-10-23","month":10,"nombre":"Buena Vista Social Club","org":"Banco Popular","dept":"Business Solutions","cat":"Customer Relations","estado":"Completado","inv":35000,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-10-23","month":10,"nombre":"ISACA @Sheraton","org":"ISACA","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Completado","inv":4000,"leads":4,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-28","month":10,"nombre":"Fortinet & Evertec collab event Q4","org":"Fortinet","dept":"Business Solutions","cat":"Proprietary Event","estado":"Completado","inv":2500,"leads":4,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-29","month":10,"nombre":"2026 JBK GOLF TOURNAMENT","org":"JBK","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":3500,"leads":0,"asistentes":0,"popular":0,"notas":"Eagle Sponsor"},{"q":"Q4","fecha":"2026-10-29","month":10,"nombre":"Bpop - Restaurantes - Asore","org":"Banco Popular / ASORE","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":7000,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-10-30","month":10,"nombre":"Asore Food Show","org":"ASORE","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":10000,"leads":26,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-10-30","month":10,"nombre":"F1 Mexico","org":"Formula 1","dept":"Oficina del Presidente","cat":"Customer Relations","estado":"Completado","inv":106000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-11-06","month":11,"nombre":"F1 Sao Paolo","org":"Formula 1","dept":"Oficina del Presidente","cat":"Customer Relations","estado":"Completado","inv":198000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-11-06","month":11,"nombre":"DANCING QUEEN","org":"","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":2500,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-11-07","month":11,"nombre":"PICKLEBALL - ECONO","org":"Supermercados Econo","dept":"Business Solutions","cat":"Golf Tournament","estado":"Completado","inv":1000,"leads":2,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-11-07","month":11,"nombre":"GALA MAC","org":"","dept":"Business Solutions","cat":"Philanthropy / Foundations","estado":"Completado","inv":3000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"2026-11-12","month":11,"nombre":"Emprende en sucursales @ Los Colobos","org":"Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Completado","inv":0,"leads":2,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-11-13","month":11,"nombre":"La Marina Farmer para Tapio","org":"La Marina","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"En progreso","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-11-17","month":11,"nombre":"Acumatica Lunch and Learn 2","org":"Acumatica","dept":"Business Solutions","cat":"Proprietary Event","estado":"Completado","inv":5000,"leads":3,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-11-18","month":11,"nombre":"Emprende en sucursales @ Guayama Mall","org":"Banco Popular","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"En progreso","inv":0,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-11-18","month":11,"nombre":"EVENTO NAVIDAD BPOP - Galería Petrus","org":"Banco Popular","dept":"Business Solutions","cat":"Customer Relations","estado":"Completado","inv":25000,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-11-21","month":11,"nombre":"LIBERTY FOUNDATION GOLF INVITATIONAL 2026","org":"Liberty Foundation","dept":"Business Solutions","cat":"Golf Tournament","estado":"En progreso","inv":15000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-12-04","month":12,"nombre":"ENDEAVOR-NYC EVENT","org":"Endeavor","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"En progreso","inv":25000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-12-08","month":12,"nombre":"ISP PUERTO RICO - ENDEAVOUR","org":"Endeavor","dept":"Oficina del Presidente","cat":"Philanthropy / Foundations","estado":"En progreso","inv":30000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"2026-12-10","month":12,"nombre":"Torneo de Golf - Popular Auto Charity","org":"Popular Auto","dept":"Business Solutions","cat":"Golf Tournament","estado":"En progreso","inv":6000,"leads":0,"asistentes":0,"popular":1,"notas":""},{"q":"Q4","fecha":"2026-12-11","month":12,"nombre":"MUSEO DE ARTE DE PONCE GALA ANNUAL","org":"Museo de Arte de Ponce","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"En progreso","inv":15000,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"","month":0,"nombre":"BOYS AND GIRLS CLUB (LEGACY COUNCIL PLEDGE)","org":"Boys and Girls Club","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"","month":0,"nombre":"CUD- GRAN FERIA AGRÍCOLA","org":"CUD","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"Cancelado","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q1","fecha":"","month":0,"nombre":"Torneo de Golf - Cooperativas de PR","org":"Cooperativas de PR","dept":"Business Solutions","cat":"Golf Tournament","estado":"No participamos","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"","month":0,"nombre":"Innov8 RD","org":"","dept":"Business Solutions","cat":"Proprietary Event","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q2","fecha":"","month":0,"nombre":"Para La Naturaleza - Evento Filantropico","org":"Para La Naturaleza","dept":"Business Solutions","cat":"Corporate / Industry Events","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"","month":0,"nombre":"PR PIZZA AND BEER FEST","org":"","dept":"Evertec & MAB Event Status","cat":"Corporate / Industry Events","estado":"No participamos","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q3","fecha":"","month":0,"nombre":"SER DE PR","org":"Ser de PR","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"","month":0,"nombre":"HISPANIC FEDERATION","org":"Hispanic Federation","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"","month":0,"nombre":"INICIATIVA COMUNITARIA (Voluntariado)","org":"","dept":"Full offer Puerto Rico","cat":"Internal Events / Initiatives","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"","month":0,"nombre":"2026 DONATION CENTRO CRECE","org":"Centro Crece","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"","month":0,"nombre":"CAMPAÑA MULTIPLICA TU CARIÑO 2026","org":"","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""},{"q":"Q4","fecha":"","month":0,"nombre":"POLICE OFFICER WEEK & XMAS","org":"","dept":"Full offer Puerto Rico","cat":"Philanthropy / Foundations","estado":"Pendiente","inv":0,"leads":0,"asistentes":0,"popular":0,"notas":""}];
 
-const filters = {estado:"todos", q:"todos", dpto:"todos", cat:"todos", bud:"todos"};
-let searchQuery = "";
+let filtered = [...EV];
 
-function onSearch(val) { searchQuery = val.toLowerCase().trim(); document.getElementById('clearBtn').style.display = searchQuery ? 'block' : 'none'; render(); }
-function clearSearch() { document.getElementById('searchInput').value=''; onSearch(''); }
-function sf(type, val, btn) { filters[type] = val; btn.closest('.tab-row').querySelectorAll('button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); }
+function fmt(n){
+  if(Math.abs(n)>=1000000) return '$'+(n/1000000).toFixed(1)+'M';
+  if(Math.abs(n)>=1000) return '$'+(n/1000).toFixed(0)+'K';
+  return '$'+n.toLocaleString();
+}
+function estadoChip(e){
+  const m={Completado:'completado',Pendiente:'pendiente',Cancelado:'cancelado','No participamos':'nop','En progreso':'progreso'};
+  return `<span class="chip ${m[e]||''}">${e}</span>`;
+}
+function catChip(c){
+  const m={'Corporate / Industry Events':'cat-corp','Golf Tournament':'cat-golf','Philanthropy / Foundations':'cat-phil','Proprietary Event':'cat-prop','Customer Relations':'cat-cust','Internal Events / Initiatives':'cat-int'};
+  const s={'Corporate / Industry Events':'Industry','Golf Tournament':'Golf','Philanthropy / Foundations':'Philanthropy','Proprietary Event':'Propietario','Customer Relations':'Relaciones','Internal Events / Initiatives':'Interno'};
+  return `<span class="chip ${m[c]||''}">${s[c]||c}</span>`;
+}
+function deptShort(d){
+  const m={'Business Solutions':'BS','Evertec & MAB Event Status':'MAB','Full offer Puerto Rico':'Full PR','Oficina del Presidente':'Of.Pte','Gente y Cultura':'G&C'};
+  return m[d]||d;
+}
+function hl(text, q){
+  if(!q) return text;
+  return text.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');
+}
 
-function getFiltered() {
-  return EV.filter(e => {
-    const eOk = filters.estado==='todos' || e.status===filters.estado;
-    const qOk = filters.q==='todos' || e.q===filters.q;
-    const dOk = filters.dpto==='todos' || (filters.dpto==='Full offer' ? FULL_OFFER_DEPTS.includes(e.dept) : filters.dpto==='other' ? !MAIN_DEPTS.includes(e.dept) : e.dept===filters.dpto);
-    const cOk = filters.cat==='todos' || (filters.cat==='other' ? OTHER_CATS.includes(e.cat) : filters.cat==='internal' ? INTERNAL_CATS.includes(e.cat) : e.cat===filters.cat);
-    const bOk = filters.bud==='todos' || e.bud===filters.bud;
-    const sOk = !searchQuery || [e.event, e.dept, e.cat, e.status, e.q].some(v => v.toLowerCase().includes(searchQuery));
-    return eOk && qOk && dOk && cOk && bOk && sOk;
+function applyFilters(){
+  const q=document.getElementById('f-quarter').value;
+  const est=document.getElementById('f-estado').value;
+  const dept=document.getElementById('f-dept').value;
+  const cat=document.getElementById('f-cat').value;
+  const leads=document.getElementById('f-leads').value;
+  const srch=document.getElementById('f-search').value.trim().toLowerCase();
+  filtered=EV.filter(e=>{
+    if(q && e.q!==q) return false;
+    if(est && e.estado!==est) return false;
+    if(dept && e.dept!==dept) return false;
+    if(cat && e.cat!==cat) return false;
+    if(leads && e.leads===0) return false;
+    if(srch && !e.nombre.toLowerCase().includes(srch) && !e.org.toLowerCase().includes(srch)) return false;
+    return true;
+  });
+  renderTable(srch);
+  renderKPIs();
+  renderUpcoming();
+}
+
+function renderKPIs(){
+  const active=filtered.filter(e=>!['Cancelado','No participamos'].includes(e.estado));
+  document.getElementById('k-total').textContent=active.length;
+  document.getElementById('k-inv').textContent=fmt(active.reduce((s,e)=>s+e.inv,0));
+  document.getElementById('k-leads').textContent=active.reduce((s,e)=>s+e.leads,0).toLocaleString();
+  document.getElementById('k-asist').textContent=active.reduce((s,e)=>s+e.asistentes,0).toLocaleString();
+  document.getElementById('k-comp').textContent=active.filter(e=>e.estado==='Completado').length;
+}
+
+function renderTable(srch){
+  document.getElementById('count-badge').textContent=`Mostrando ${filtered.length} de ${EV.length} eventos`;
+  document.getElementById('tbody').innerHTML=filtered.map(e=>{
+    const inv=e.inv!==0?`<span class="inv${e.inv<0?' neg':''}">${fmt(e.inv)}</span>`:'<span style="color:#4a5a7a">—</span>';
+    const lds=e.leads>0?`<span class="leads-dot">●&nbsp;${e.leads}</span>`:'<span style="color:#4a5a7a">—</span>';
+    const pop=e.popular?`<span class="popular-dot" title="Co-branded Popular"></span>`:'';
+    const fecha=e.fecha?e.fecha.slice(5).replace('-','/'):'—';
+    return `<tr>
+      <td style="color:#4a5a7a;font-size:.75rem">${pop}${e.q}</td>
+      <td style="color:#8899bb;white-space:nowrap;font-size:.78rem">${fecha}</td>
+      <td><div class="nombre">${hl(e.nombre,srch)}</div><div class="org">${hl(e.org,srch)}</div></td>
+      <td style="color:#a0b4d0;font-size:.78rem;white-space:nowrap">${deptShort(e.dept)}</td>
+      <td>${catChip(e.cat)}</td>
+      <td>${estadoChip(e.estado)}</td>
+      <td style="white-space:nowrap">${inv}</td>
+      <td>${lds}</td>
+      <td style="color:#8899bb;font-size:.72rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.notas}">${e.notas.slice(0,60)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderUpcoming(){
+  const up=EV.filter(e=>{
+    if(!e.fecha||['Cancelado','No participamos','Completado'].includes(e.estado)) return false;
+    return new Date(e.fecha)>=TODAY;
+  }).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,6);
+  document.getElementById('upcoming-section').style.display=up.length?'block':'none';
+  document.getElementById('upcoming-cards').innerHTML=up.map(e=>`
+    <div class="up-card">
+      <div class="fecha">${e.fecha} · ${e.q}</div>
+      <div class="ev">${e.nombre.slice(0,55)}</div>
+      <div class="dept">${deptShort(e.dept)} · ${estadoChip(e.estado)}</div>
+    </div>`).join('');
+}
+
+let chartMes,chartCat,chartDept;
+function buildCharts(){
+  const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const active=EV.filter(e=>!['Cancelado','No participamos'].includes(e.estado)&&e.month>0);
+  const byMonth=Array(12).fill(0);
+  active.forEach(e=>byMonth[e.month-1]++);
+  const catMap={},deptMap={};
+  active.forEach(e=>{catMap[e.cat]=(catMap[e.cat]||0)+1;deptMap[e.dept]=(deptMap[e.dept]||0)+1;});
+
+  chartMes=new Chart(document.getElementById('chart-mes'),{
+    type:'bar',
+    data:{labels:months,datasets:[{data:byMonth,backgroundColor:'#2D5DA1',borderRadius:4,hoverBackgroundColor:'#378ADD'}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} eventos`}}},scales:{x:{ticks:{color:'#8899bb',font:{size:10}},grid:{color:'#263352'}},y:{ticks:{color:'#8899bb',font:{size:10}},grid:{color:'#263352'}}},animation:false}
+  });
+
+  const catColors={'Corporate / Industry Events':'#2D5DA1','Golf Tournament':'#0F6E56','Philanthropy / Foundations':'#534AB7','Proprietary Event':'#E8730A','Customer Relations':'#1B3A6B','Internal Events / Initiatives':'#555'};
+  const catKeys=Object.keys(catMap);
+  chartCat=new Chart(document.getElementById('chart-cat'),{
+    type:'doughnut',
+    data:{labels:catKeys,datasets:[{data:catKeys.map(k=>catMap[k]),backgroundColor:catKeys.map(k=>catColors[k]||'#4a5a7a'),borderWidth:0}]},
+    options:{plugins:{legend:{display:true,position:'bottom',labels:{color:'#8899bb',font:{size:9},boxWidth:10,padding:6}}},animation:false}
+  });
+
+  const deptColors={'Business Solutions':'#2D5DA1','Evertec & MAB Event Status':'#0F6E56','Full offer Puerto Rico':'#534AB7','Oficina del Presidente':'#E8730A','Gente y Cultura':'#888'};
+  const deptShortMap={'Business Solutions':'BS','Evertec & MAB Event Status':'MAB','Full offer Puerto Rico':'Full PR','Oficina del Presidente':'Of.Pte','Gente y Cultura':'G&C'};
+  const deptKeys=Object.keys(deptMap);
+  chartDept=new Chart(document.getElementById('chart-dept'),{
+    type:'doughnut',
+    data:{labels:deptKeys.map(k=>deptShortMap[k]||k),datasets:[{data:deptKeys.map(k=>deptMap[k]),backgroundColor:deptKeys.map(k=>deptColors[k]||'#4a5a7a'),borderWidth:0}]},
+    options:{plugins:{legend:{display:true,position:'bottom',labels:{color:'#8899bb',font:{size:9},boxWidth:10,padding:6}}},animation:false}
   });
 }
-function highlight(text) { if (!searchQuery) return text; return text.replace(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark>$1</mark>'); }
-function dbc(d) { if (d==='Business Solutions') return 'db-bs'; if (d==='Evertec & MAB Event Status') return 'db-mab'; if (d==='Oficina del Presidente') return 'db-op'; if (FULL_OFFER_DEPTS.includes(d)) return 'db-fo'; return 'db-na'; }
-function deptLabel(d) { const m={'Evertec & MAB Event Status':'Evertec & MAB','Full offer Puerto Rico':'Full Offer PR','Full offer Evertec':'Full Offer EV','ATH Brand Fund':'ATH Brand Fund'}; return m[d]||d; }
-function cbc(c) { if (c==='Corporate / Industry Events') return 'cb-corp'; if (c==='Golf Tournament') return 'cb-golf'; if (c==='Philanthropy / Foundations') return 'cb-phil'; if (c==='Customer Relations') return 'cb-cust'; if (INTERNAL_CATS.includes(c)) return 'cb-int'; return 'cb-other'; }
-function catLabel(c) { const m={'Corporate / Industry Events':'Corporate','Philanthropy / Foundations':'Philanthropy','Golf Tournament':'Golf','Customer Relations':'Customer Rel.'}; if (INTERNAL_CATS.includes(c)) return 'Internal'; return m[c]||c; }
-function bc(s) { if (s==='Completado') return 'b-comp'; if (s==='En progreso') return 'b-prog'; if (s==='No participamos') return 'b-nopa'; if (s==='Cancelado') return 'b-canc'; return 'b-pend'; }
 
-function buildUpcoming() {
-  const ms = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  const upcoming = EV.filter(e => ['En progreso','Pendiente'].includes(e.status) && e.date !== 'TBD' && e.date !== 'TBC')
-    .map(e => ({...e, _d: new Date(e.date)})).filter(e => e._d >= TODAY).sort((a,b) => a._d - b._d).slice(0,6);
-  const wk = TODAY.getTime()+7*86400000, twk = TODAY.getTime()+14*86400000;
-  const grid = document.getElementById('upcomingGrid');
-  if (!upcoming.length) { grid.innerHTML='<div class="no-upcoming">No hay próximos eventos con fecha definida</div>'; return; }
-  grid.innerHTML = upcoming.map(e => {
-    const t = e._d.getTime();
-    let cls='thismonth', lbl='Este mes';
-    if (t<=wk) { cls='thisweek'; lbl='Esta semana'; } else if (t<=twk) { cls='nextweeks'; lbl='Próximas 2 semanas'; }
-    return `<div class="ev-card ${cls}"><div class="ev-label ${cls}">${lbl}</div><div class="ev-name">${e.event.length>52?e.event.slice(0,50)+'…':e.event}</div><div class="ev-dept">${deptLabel(e.dept)}</div><div class="ev-meta"><span class="ev-date-badge">${ms[e._d.getMonth()]} ${e._d.getDate()}</span><span class="ev-inv">${e.inv>0?'$'+e.inv.toLocaleString():'—'}</span></div></div>`;
-  }).join('');
+function clearFilters(){
+  ['f-quarter','f-estado','f-dept','f-cat','f-leads'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-search').value='';
+  applyFilters();
 }
 
-function render() {
-  const f = getFiltered();
-  document.getElementById('rc').textContent = `Mostrando ${f.length} evento${f.length!==1?'s':''}`;
-  document.getElementById('kT').textContent = f.length;
-  document.getElementById('kC').textContent = f.filter(e=>e.status==='Completado').length;
-  document.getElementById('kP').textContent = f.filter(e=>e.status==='En progreso').length;
-  document.getElementById('kPA').textContent = f.filter(e=>e.status==='Pendiente').length;
-  document.getElementById('kI').textContent = '$'+f.reduce((a,e)=>a+e.inv,0).toLocaleString();
-  document.getElementById('kIs').textContent = f.reduce((a,e)=>a+e.leads,0)+' leads registrados';
-  document.getElementById('tbl').innerHTML = f.map(e => {
-    const bc2 = e.bud==='Budget'?'bud-b':e.bud==='Unbudgeted'?'bud-u':'bud-n';
-    return `<tr><td><span class="q-pill">${e.q}</span></td><td style="color:#6b7280;white-space:nowrap;font-size:11px">${e.dateD}</td><td style="font-weight:700;font-size:12px">${highlight(e.event)}</td><td><span class="${dbc(e.dept)}">${deptLabel(e.dept)}</span></td><td><span class="${cbc(e.cat)}">${catLabel(e.cat)}</span></td><td><span class="badge ${bc(e.status)}">${e.status}</span></td><td><span class="bud-badge ${bc2}">${e.bud==='-'?'—':e.bud}</span></td><td style="font-size:11px">${e.inv>0?'$'+e.inv.toLocaleString():'—'}</td><td>${e.leads>0?`<span class="leads-pos">${e.leads}</span>`:'<span class="leads-zero">—</span>'}</td></tr>`;
-  }).join('');
-}
-
-buildUpcoming();
-render();
-new Chart(document.getElementById('chartMes'),{type:'bar',data:{labels:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],datasets:[{data:[6000,95400,36350,63500,416480,51480,21510,21500,0,91000,82000,1000],backgroundColor:['#1B3A6B','#1B3A6B','#1B3A6B','#2D5DA1','#2D5DA1','#2D5DA1','#85B7EB','#85B7EB','#85B7EB','#C5D9F2','#C5D9F2','#C5D9F2'],borderRadius:5,barPercentage:0.65}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'$'+ctx.raw.toLocaleString()}}},scales:{x:{ticks:{font:{size:11,family:'Lato'},autoSkip:false},grid:{display:false}},y:{ticks:{font:{size:10,family:'Lato'},callback:v=>v>=1000?'$'+(v/1000).toFixed(0)+'k':'$'+v},grid:{color:'rgba(0,0,0,0.05)'}}}}});
+document.querySelectorAll('select,input').forEach(el=>el.addEventListener('change',applyFilters));
+document.getElementById('f-search').addEventListener('input',applyFilters);
+applyFilters();
+buildCharts();
 </script>
 </body>
 </html>
